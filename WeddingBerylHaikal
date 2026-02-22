@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Beryl & Haikal — 16 August 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=EB+Garamond:ital,wght@0,400;1,400&family=Tenor+Sans&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brown:    #331806;
+      --mauve:    #552331;
+      --rose:     #7a002e;
+      --carnation:#c13955;
+      --aqua:     #2c7862;
+      --teal:     #005245;
+      --cream:    #f5ede3;
+      --petal:    #f2d9d9;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--brown);
+      color: var(--cream);
+      font-family: 'EB Garamond', serif;
+      overflow-x: hidden;
+    }
+
+    /* ── ENVELOPE GATE ── */
+    #gate {
+      position: fixed; inset:0; z-index:999;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      background: var(--brown);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    #gate.hide { opacity:0; pointer-events:none; transform: scale(1.04); }
+
+    .envelope-wrap {
+      position: relative;
+      width: min(340px, 90vw);
+    }
+    .envelope-body {
+      width:100%; aspect-ratio:1.6/1;
+      background: var(--mauve);
+      border-radius: 4px 4px 12px 12px;
+      position:relative;
+      overflow:hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .envelope-flap {
+      position:absolute; top:0; left:0; right:0;
+      height:55%;
+      background: var(--rose);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(.4,0,.2,1);
+      z-index:2;
+    }
+    .envelope-body:hover .envelope-flap,
+    .envelope-body.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .env-letter {
+      position:absolute; bottom:8%; left:50%; transform:translateX(-50%);
+      width:75%; background:var(--cream); border-radius:3px;
+      padding:12px 14px; text-align:center; color:var(--brown);
+      font-family:'Cormorant Garamond', serif; font-style:italic;
+      font-size:0.85rem; line-height:1.5;
+      box-shadow:0 4px 20px rgba(0,0,0,0.3);
+      transition: transform 0.8s 0.2s ease;
+      z-index:1;
+    }
+    .envelope-body.open .env-letter { transform: translateX(-50%) translateY(-40px); }
+    .env-wax {
+      position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+      width:44px; height:44px; border-radius:50%;
+      background: var(--carnation);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.3rem; z-index:3;
+      box-shadow:0 2px 12px rgba(0,0,0,0.4);
+    }
+    .gate-title {
+      font-family:'Cormorant Garamond', serif;
+      font-size:clamp(1rem,3vw,1.15rem);
+      letter-spacing:0.25em; color:var(--petal);
+      text-transform:uppercase; margin-top:2rem; opacity:0.75;
+    }
+    .open-btn {
+      margin-top:2.2rem;
+      background:transparent;
+      border:1px solid var(--carnation);
+      color:var(--carnation);
+      font-family:'Tenor Sans', sans-serif;
+      font-size:0.8rem; letter-spacing:0.3em;
+      text-transform:uppercase;
+      padding:12px 34px; border-radius:40px;
+      cursor:pointer;
+      transition: background 0.3s, color 0.3s, transform 0.2s;
+    }
+    .open-btn:hover { background:var(--carnation); color:var(--cream); transform:scale(1.03); }
+
+    /* ── MUSIC BAR ── */
+    #music-bar {
+      position:fixed; bottom:20px; right:20px; z-index:800;
+      display:flex; align-items:center; gap:10px;
+    }
+    #music-btn {
+      width:44px; height:44px; border-radius:50%;
+      background:var(--mauve); border:1px solid var(--carnation);
+      color:var(--cream); font-size:1.1rem; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition: transform 0.3s;
+      box-shadow:0 4px 16px rgba(0,0,0,0.4);
+    }
+    #music-btn:hover { transform:scale(1.1); }
+    .music-label {
+      font-family:'Tenor Sans',sans-serif;
+      font-size:0.68rem; letter-spacing:0.15em;
+      color:var(--petal); opacity:0.7; text-transform:uppercase;
+    }
+
+    /* ── MAIN CONTENT ── */
+    main { display:none; }
+    main.visible { display:block; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height:100svh;
+      display:grid; place-items:center;
+      text-align:center;
+      padding: 80px 24px 60px;
+      position:relative;
+      overflow:hidden;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 0%, #5523311a 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, #2c786218 0%, transparent 60%),
+        var(--brown);
+    }
+
+    /* SVG floral corners */
+    .floral-corner {
+      position:absolute; width:clamp(130px,25vw,220px); opacity:0.55; pointer-events:none;
+    }
+    .floral-corner.tl { top:0; left:0; transform:none; }
+    .floral-corner.tr { top:0; right:0; transform:scaleX(-1); }
+    .floral-corner.bl { bottom:0; left:0; transform:scaleY(-1); }
+    .floral-corner.br { bottom:0; right:0; transform:scale(-1,-1); }
+
+    .hero-pre {
+      font-family:'Tenor Sans',sans-serif;
+      font-size:clamp(0.65rem,1.8vw,0.78rem);
+      letter-spacing:0.4em; text-transform:uppercase;
+      color:var(--carnation); margin-bottom:1.4rem;
+      opacity:0; animation: fadeUp 1s 0.3s forwards;
+    }
+    .hero-names {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(3.2rem,12vw,7.5rem);
+      font-weight:300; line-height:1;
+      color:var(--cream);
+      opacity:0; animation: fadeUp 1.1s 0.5s forwards;
+    }
+    .hero-names span { font-style:italic; color:var(--petal); }
+    .hero-amp {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(2rem,6vw,4rem);
+      font-style:italic; color:var(--carnation);
+      display:block; line-height:1.1;
+    }
+    .hero-date {
+      margin-top:2rem;
+      font-family:'Tenor Sans',sans-serif;
+      font-size:clamp(0.75rem,2vw,0.88rem);
+      letter-spacing:0.35em; text-transform:uppercase;
+      color:var(--petal); opacity:0;
+      animation: fadeUp 1.1s 0.9s forwards;
+    }
+    .hero-divider {
+      width:1px; height:70px;
+      background:linear-gradient(to bottom,transparent,var(--carnation),transparent);
+      margin:2rem auto;
+      opacity:0; animation: fadeIn 1.2s 1.2s forwards;
+    }
+    .hero-venue-name {
+      font-family:'Cormorant Garamond',serif;
+      font-style:italic; font-size:clamp(1rem,3vw,1.3rem);
+      color:var(--petal);
+      opacity:0; animation: fadeUp 1s 1.4s forwards;
+    }
+
+    /* ── COUNTDOWN ── */
+    #countdown {
+      padding: 90px 24px;
+      text-align:center;
+      background:
+        linear-gradient(to bottom, var(--brown), var(--mauve) 50%, var(--brown));
+      position:relative;
+    }
+    .section-label {
+      font-family:'Tenor Sans',sans-serif;
+      font-size:0.7rem; letter-spacing:0.4em; text-transform:uppercase;
+      color:var(--carnation); margin-bottom:1rem;
+    }
+    .section-title {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(1.8rem,5vw,2.8rem);
+      font-weight:300; font-style:italic;
+      color:var(--cream); margin-bottom:3rem;
+    }
+    .countdown-grid {
+      display:flex; justify-content:center; gap:clamp(16px,4vw,48px);
+      flex-wrap:wrap;
+    }
+    .cd-block {
+      text-align:center; min-width:70px;
+    }
+    .cd-num {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(3rem,10vw,5rem);
+      font-weight:300; line-height:1;
+      color:var(--cream);
+      display:block;
+    }
+    .cd-label {
+      font-family:'Tenor Sans',sans-serif;
+      font-size:0.65rem; letter-spacing:0.3em;
+      text-transform:uppercase; color:var(--carnation);
+      margin-top:0.4rem;
+    }
+    .cd-sep {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(2rem,6vw,3.5rem);
+      color:var(--carnation); align-self:flex-start; padding-top:0.2rem;
+    }
+
+    /* ── DETAILS ── */
+    #details {
+      padding: 90px 24px;
+      max-width:700px; margin:0 auto;
+      text-align:center;
+    }
+    .detail-card {
+      background:rgba(85,35,49,0.25);
+      border:1px solid rgba(193,57,85,0.2);
+      border-radius:16px; padding:40px 32px;
+      margin-bottom:24px;
+      backdrop-filter:blur(6px);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .detail-card:hover { border-color:rgba(193,57,85,0.5); transform:translateY(-3px); }
+    .detail-icon { font-size:1.8rem; margin-bottom:1rem; }
+    .detail-card h3 {
+      font-family:'Tenor Sans',sans-serif;
+      font-size:0.68rem; letter-spacing:0.4em;
+      text-transform:uppercase; color:var(--carnation);
+      margin-bottom:0.8rem;
+    }
+    .detail-card p {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(1rem,3vw,1.2rem);
+      line-height:1.7; color:var(--petal);
+    }
+
+    /* ── MAP ── */
+    #map-section {
+      padding:0 24px 90px;
+      max-width:700px; margin:0 auto;
+      text-align:center;
+    }
+    .map-wrap {
+      border-radius:16px; overflow:hidden;
+      border:1px solid rgba(193,57,85,0.25);
+      box-shadow:0 16px 48px rgba(0,0,0,0.4);
+    }
+    .map-wrap iframe {
+      width:100%; height:320px; display:block; border:none;
+      filter: saturate(0.7) sepia(0.3);
+    }
+    .map-btn {
+      display:inline-block; margin-top:16px;
+      padding:12px 32px; border-radius:40px;
+      border:1px solid var(--aqua); color:var(--aqua);
+      font-family:'Tenor Sans',sans-serif;
+      font-size:0.75rem; letter-spacing:0.25em;
+      text-transform:uppercase; text-decoration:none;
+      transition: background 0.3s, color 0.3s;
+    }
+    .map-btn:hover { background:var(--aqua); color:var(--cream); }
+
+    /* ── ILLUSTRATION PLACEHOLDER ── */
+    #illustration {
+      padding:70px 24px;
+      text-align:center;
+    }
+    .illus-frame {
+      max-width:480px; margin:0 auto;
+      aspect-ratio:3/4;
+      border:1px dashed rgba(193,57,85,0.35);
+      border-radius:12px;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:16px;
+      background:rgba(122,0,46,0.07);
+      position:relative; overflow:hidden;
+    }
+    .illus-frame::before {
+      content:'';
+      position:absolute; inset:-1px;
+      border-radius:12px;
+      background:linear-gradient(135deg,rgba(193,57,85,0.1),transparent 50%,rgba(44,120,98,0.08));
+    }
+    .illus-placeholder-icon { font-size:3rem; opacity:0.4; }
+    .illus-placeholder-text {
+      font-family:'Cormorant Garamond',serif;
+      font-style:italic; font-size:1rem;
+      color:var(--carnation); opacity:0.6;
+    }
+
+    /* ── RSVP ── */
+    #rsvp {
+      padding:90px 24px;
+      max-width:580px; margin:0 auto;
+      text-align:center;
+    }
+    .rsvp-form { margin-top:2.5rem; }
+    .form-group { margin-bottom:18px; text-align:left; }
+    .form-group label {
+      display:block; margin-bottom:6px;
+      font-family:'Tenor Sans',sans-serif;
+      font-size:0.68rem; letter-spacing:0.3em;
+      text-transform:uppercase; color:var(--carnation);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width:100%; padding:12px 16px;
+      background:rgba(85,35,49,0.2);
+      border:1px solid rgba(193,57,85,0.25);
+      border-radius:8px; color:var(--cream);
+      font-family:'EB Garamond',serif; font-size:1rem;
+      outline:none; transition: border-color 0.3s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color:var(--carnation); }
+    .form-group select option { background:var(--brown); }
+    .form-group textarea { resize:vertical; min-height:90px; }
+    .submit-btn {
+      width:100%; padding:15px;
+      background:linear-gradient(135deg,var(--rose),var(--carnation));
+      border:none; border-radius:40px;
+      color:var(--cream);
+      font-family:'Tenor Sans',sans-serif;
+      font-size:0.8rem; letter-spacing:0.35em;
+      text-transform:uppercase; cursor:pointer;
+      transition: opacity 0.3s, transform 0.2s;
+      margin-top:8px;
+    }
+    .submit-btn:hover { opacity:0.88; transform:translateY(-2px); }
+    #rsvp-success {
+      display:none; padding:24px;
+      background:rgba(44,120,98,0.15);
+      border:1px solid rgba(44,120,98,0.4);
+      border-radius:12px; color:var(--cream);
+      font-family:'Cormorant Garamond',serif;
+      font-style:italic; font-size:1.15rem;
+      line-height:1.7;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding:50px 24px 40px;
+      text-align:center;
+      border-top:1px solid rgba(193,57,85,0.12);
+    }
+    .footer-names {
+      font-family:'Cormorant Garamond',serif;
+      font-style:italic; font-size:1.5rem;
+      color:var(--petal); margin-bottom:0.5rem;
+    }
+    .footer-sub {
+      font-family:'Tenor Sans',sans-serif;
+      font-size:0.65rem; letter-spacing:0.35em;
+      text-transform:uppercase; color:var(--carnation);
+      opacity:0.65;
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity:0; transform:translateY(30px); transition: opacity 0.9s ease, transform 0.9s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(28px); }
+      to   { opacity:1; transform:none; }
+    }
+    @keyframes fadeIn {
+      from { opacity:0; } to { opacity:1; }
+    }
+    @keyframes spin {
+      to { transform:rotate(360deg); }
+    }
+    .spinning { animation: spin 2s linear infinite; }
+
+    /* ── FLORAL SVG INLINE ── */
+    .petal-divider {
+      display:flex; align-items:center; justify-content:center;
+      gap:16px; margin:16px 0 36px;
+      opacity:0.6;
+    }
+    .petal-divider::before,
+    .petal-divider::after {
+      content:''; flex:1; max-width:100px; height:1px;
+      background:linear-gradient(to right, transparent, var(--carnation));
+    }
+    .petal-divider::after { background:linear-gradient(to left, transparent, var(--carnation)); }
+  </style>
+</head>
+<body>
+
+<!-- ══ GATE ══ -->
+<div id="gate">
+  <div class="envelope-wrap">
+    <div class="envelope-body" id="env-body">
+      <div class="envelope-flap"></div>
+      <div class="env-wax">🌸</div>
+      <div class="env-letter">
+        <em>You are cordially invited to witness<br>the union of</em><br><br>
+        <strong>Beryl & Haikal</strong>
+      </div>
+    </div>
+  </div>
+  <p class="gate-title">A Wedding Invitation</p>
+  <button class="open-btn" id="open-btn">Open Invitation</button>
+</div>
+
+<!-- ══ MUSIC ══ -->
+<div id="music-bar">
+  <span class="music-label">Laufey</span>
+  <button id="music-btn" title="Toggle music">♪</button>
+</div>
+<!-- Using a royalty-free ambient placeholder; swap src for actual Laufey track URL -->
+<audio id="bg-audio" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ══ MAIN ══ -->
+<main id="main">
+
+  <!-- HERO -->
+  <section id="hero">
+    <!-- Floral corner SVGs -->
+    <svg class="floral-corner tl" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g opacity="0.9">
+        <circle cx="20" cy="20" r="8" fill="#c13955" opacity="0.5"/>
+        <circle cx="40" cy="12" r="5" fill="#7a002e" opacity="0.6"/>
+        <circle cx="12" cy="45" r="6" fill="#552331" opacity="0.5"/>
+        <line x1="20" y1="20" x2="100" y2="100" stroke="#c13955" stroke-width="0.5" opacity="0.3"/>
+        <path d="M0,0 Q40,60 80,30 Q120,5 100,60 Q80,110 40,90 Q10,75 0,0Z" fill="#7a002e" opacity="0.08"/>
+        <path d="M10,0 Q30,40 0,60" stroke="#c13955" stroke-width="1" fill="none" opacity="0.4"/>
+        <path d="M0,10 Q50,30 30,80" stroke="#552331" stroke-width="1" fill="none" opacity="0.35"/>
+        <!-- Leaf shapes -->
+        <ellipse cx="55" cy="25" rx="14" ry="7" fill="#2c7862" opacity="0.4" transform="rotate(-30,55,25)"/>
+        <ellipse cx="25" cy="65" rx="12" ry="6" fill="#005245" opacity="0.35" transform="rotate(20,25,65)"/>
+        <ellipse cx="75" cy="55" rx="10" ry="5" fill="#2c7862" opacity="0.3" transform="rotate(-50,75,55)"/>
+        <!-- Rose petals -->
+        <ellipse cx="38" cy="38" rx="9" ry="5" fill="#c13955" opacity="0.45" transform="rotate(45,38,38)"/>
+        <ellipse cx="45" cy="32" rx="9" ry="5" fill="#c13955" opacity="0.4" transform="rotate(15,45,32)"/>
+        <ellipse cx="30" cy="44" rx="9" ry="5" fill="#7a002e" opacity="0.4" transform="rotate(75,30,44)"/>
+        <circle cx="38" cy="38" r="4" fill="#552331" opacity="0.6"/>
+        <!-- Small buds -->
+        <circle cx="70" cy="15" r="4" fill="#c13955" opacity="0.5"/>
+        <line x1="70" y1="19" x2="70" y2="35" stroke="#2c7862" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="15" cy="80" r="3.5" fill="#7a002e" opacity="0.5"/>
+        <line x1="15" y1="83" x2="15" y2="100" stroke="#005245" stroke-width="1.5" opacity="0.5"/>
+        <!-- Branches -->
+        <path d="M0,80 Q30,70 50,90 Q70,110 60,140" stroke="#331806" stroke-width="2" fill="none" opacity="0.4"/>
+        <path d="M50,90 Q65,75 80,80" stroke="#331806" stroke-width="1.5" fill="none" opacity="0.35"/>
+        <ellipse cx="82" cy="79" rx="8" ry="4" fill="#2c7862" opacity="0.4" transform="rotate(-20,82,79)"/>
+        <circle cx="60" cy="140" r="5" fill="#c13955" opacity="0.4"/>
+      </g>
+    </svg>
+    <svg class="floral-corner tr" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g opacity="0.9">
+        <circle cx="20" cy="20" r="8" fill="#c13955" opacity="0.5"/>
+        <circle cx="40" cy="12" r="5" fill="#7a002e" opacity="0.6"/>
+        <circle cx="12" cy="45" r="6" fill="#552331" opacity="0.5"/>
+        <path d="M0,0 Q40,60 80,30 Q120,5 100,60 Q80,110 40,90 Q10,75 0,0Z" fill="#7a002e" opacity="0.08"/>
+        <path d="M10,0 Q30,40 0,60" stroke="#c13955" stroke-width="1" fill="none" opacity="0.4"/>
+        <path d="M0,10 Q50,30 30,80" stroke="#552331" stroke-width="1" fill="none" opacity="0.35"/>
+        <ellipse cx="55" cy="25" rx="14" ry="7" fill="#2c7862" opacity="0.4" transform="rotate(-30,55,25)"/>
+        <ellipse cx="25" cy="65" rx="12" ry="6" fill="#005245" opacity="0.35" transform="rotate(20,25,65)"/>
+        <ellipse cx="38" cy="38" rx="9" ry="5" fill="#c13955" opacity="0.45" transform="rotate(45,38,38)"/>
+        <ellipse cx="45" cy="32" rx="9" ry="5" fill="#c13955" opacity="0.4" transform="rotate(15,45,32)"/>
+        <ellipse cx="30" cy="44" rx="9" ry="5" fill="#7a002e" opacity="0.4" transform="rotate(75,30,44)"/>
+        <circle cx="38" cy="38" r="4" fill="#552331" opacity="0.6"/>
+        <circle cx="70" cy="15" r="4" fill="#c13955" opacity="0.5"/>
+        <line x1="70" y1="19" x2="70" y2="35" stroke="#2c7862" stroke-width="1.5" opacity="0.5"/>
+        <path d="M0,80 Q30,70 50,90 Q70,110 60,140" stroke="#331806" stroke-width="2" fill="none" opacity="0.4"/>
+        <path d="M50,90 Q65,75 80,80" stroke="#331806" stroke-width="1.5" fill="none" opacity="0.35"/>
+        <ellipse cx="82" cy="79" rx="8" ry="4" fill="#2c7862" opacity="0.4" transform="rotate(-20,82,79)"/>
+        <circle cx="60" cy="140" r="5" fill="#c13955" opacity="0.4"/>
+      </g>
+    </svg>
+    <svg class="floral-corner bl" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g opacity="0.9">
+        <circle cx="20" cy="20" r="8" fill="#c13955" opacity="0.5"/>
+        <circle cx="40" cy="12" r="5" fill="#7a002e" opacity="0.6"/>
+        <circle cx="12" cy="45" r="6" fill="#552331" opacity="0.5"/>
+        <path d="M0,0 Q40,60 80,30 Q120,5 100,60 Q80,110 40,90 Q10,75 0,0Z" fill="#7a002e" opacity="0.08"/>
+        <path d="M10,0 Q30,40 0,60" stroke="#c13955" stroke-width="1" fill="none" opacity="0.4"/>
+        <path d="M0,10 Q50,30 30,80" stroke="#552331" stroke-width="1" fill="none" opacity="0.35"/>
+        <ellipse cx="55" cy="25" rx="14" ry="7" fill="#2c7862" opacity="0.4" transform="rotate(-30,55,25)"/>
+        <ellipse cx="25" cy="65" rx="12" ry="6" fill="#005245" opacity="0.35" transform="rotate(20,25,65)"/>
+        <ellipse cx="38" cy="38" rx="9" ry="5" fill="#c13955" opacity="0.45" transform="rotate(45,38,38)"/>
+        <ellipse cx="45" cy="32" rx="9" ry="5" fill="#c13955" opacity="0.4" transform="rotate(15,45,32)"/>
+        <ellipse cx="30" cy="44" rx="9" ry="5" fill="#7a002e" opacity="0.4" transform="rotate(75,30,44)"/>
+        <circle cx="38" cy="38" r="4" fill="#552331" opacity="0.6"/>
+        <circle cx="70" cy="15" r="4" fill="#c13955" opacity="0.5"/>
+        <line x1="70" y1="19" x2="70" y2="35" stroke="#2c7862" stroke-width="1.5" opacity="0.5"/>
+        <path d="M0,80 Q30,70 50,90 Q70,110 60,140" stroke="#331806" stroke-width="2" fill="none" opacity="0.4"/>
+        <path d="M50,90 Q65,75 80,80" stroke="#331806" stroke-width="1.5" fill="none" opacity="0.35"/>
+        <ellipse cx="82" cy="79" rx="8" ry="4" fill="#2c7862" opacity="0.4" transform="rotate(-20,82,79)"/>
+        <circle cx="60" cy="140" r="5" fill="#c13955" opacity="0.4"/>
+      </g>
+    </svg>
+    <svg class="floral-corner br" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g opacity="0.9">
+        <circle cx="20" cy="20" r="8" fill="#c13955" opacity="0.5"/>
+        <circle cx="40" cy="12" r="5" fill="#7a002e" opacity="0.6"/>
+        <circle cx="12" cy="45" r="6" fill="#552331" opacity="0.5"/>
+        <path d="M0,0 Q40,60 80,30 Q120,5 100,60 Q80,110 40,90 Q10,75 0,0Z" fill="#7a002e" opacity="0.08"/>
+        <path d="M10,0 Q30,40 0,60" stroke="#c13955" stroke-width="1" fill="none" opacity="0.4"/>
+        <path d="M0,10 Q50,30 30,80" stroke="#552331" stroke-width="1" fill="none" opacity="0.35"/>
+        <ellipse cx="55" cy="25" rx="14" ry="7" fill="#2c7862" opacity="0.4" transform="rotate(-30,55,25)"/>
+        <ellipse cx="25" cy="65" rx="12" ry="6" fill="#005245" opacity="0.35" transform="rotate(20,25,65)"/>
+        <ellipse cx="38" cy="38" rx="9" ry="5" fill="#c13955" opacity="0.45" transform="rotate(45,38,38)"/>
+        <ellipse cx="45" cy="32" rx="9" ry="5" fill="#c13955" opacity="0.4" transform="rotate(15,45,32)"/>
+        <ellipse cx="30" cy="44" rx="9" ry="5" fill="#7a002e" opacity="0.4" transform="rotate(75,30,44)"/>
+        <circle cx="38" cy="38" r="4" fill="#552331" opacity="0.6"/>
+        <circle cx="70" cy="15" r="4" fill="#c13955" opacity="0.5"/>
+        <line x1="70" y1="19" x2="70" y2="35" stroke="#2c7862" stroke-width="1.5" opacity="0.5"/>
+        <path d="M0,80 Q30,70 50,90 Q70,110 60,140" stroke="#331806" stroke-width="2" fill="none" opacity="0.4"/>
+        <path d="M50,90 Q65,75 80,80" stroke="#331806" stroke-width="1.5" fill="none" opacity="0.35"/>
+        <ellipse cx="82" cy="79" rx="8" ry="4" fill="#2c7862" opacity="0.4" transform="rotate(-20,82,79)"/>
+        <circle cx="60" cy="140" r="5" fill="#c13955" opacity="0.4"/>
+      </g>
+    </svg>
+
+    <div style="position:relative;z-index:1;">
+      <p class="hero-pre">The Wedding of</p>
+      <h1 class="hero-names">
+        <span>Beryl</span>
+        <em class="hero-amp">&amp;</em>
+        <span>Haikal</span>
+      </h1>
+      <p class="hero-date">Sunday · 16 August 2026</p>
+      <div class="hero-divider"></div>
+      <p class="hero-venue-name">Coffee Matter, Jombang</p>
+    </div>
+  </section>
+
+  <!-- ILLUSTRATION PLACEHOLDER -->
+  <section id="illustration">
+    <p class="section-label reveal">Hand-Drawn Artwork</p>
+    <div class="petal-divider reveal">🌸</div>
+    <div class="illus-frame reveal">
+      <div class="illus-placeholder-icon">🎨</div>
+      <p class="illus-placeholder-text">Your Procreate illustration<br>will live here</p>
+    </div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section id="countdown">
+    <p class="section-label reveal">Counting Down To</p>
+    <h2 class="section-title reveal">Our Special Day</h2>
+    <div class="countdown-grid reveal">
+      <div class="cd-block">
+        <span class="cd-num" id="cd-days">—</span>
+        <span class="cd-label">Days</span>
+      </div>
+      <span class="cd-sep">·</span>
+      <div class="cd-block">
+        <span class="cd-num" id="cd-hours">—</span>
+        <span class="cd-label">Hours</span>
+      </div>
+      <span class="cd-sep">·</span>
+      <div class="cd-block">
+        <span class="cd-num" id="cd-mins">—</span>
+        <span class="cd-label">Minutes</span>
+      </div>
+      <span class="cd-sep">·</span>
+      <div class="cd-block">
+        <span class="cd-num" id="cd-secs">—</span>
+        <span class="cd-label">Seconds</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAILS -->
+  <section id="details">
+    <p class="section-label reveal">The Celebration</p>
+    <h2 class="section-title reveal">Ceremony & Reception</h2>
+    <div class="petal-divider reveal">🌹</div>
+
+    <div class="detail-card reveal">
+      <div class="detail-icon">📅</div>
+      <h3>Date & Time</h3>
+      <p>Sunday, 16 August 2026<br>Ceremony begins at 10.00 WIB</p>
+    </div>
+
+    <div class="detail-card reveal">
+      <div class="detail-icon">🏡</div>
+      <h3>Venue</h3>
+      <p>Coffee Matter<br><small style="font-size:0.88em;opacity:0.8;">Jl. IR. H. Juanda No.65, Kepanjen<br>Kec. Jombang, Kab. Jombang<br>Jawa Timur 61411</small></p>
+    </div>
+
+    <div class="detail-card reveal">
+      <div class="detail-icon">👗</div>
+      <h3>Dress Code</h3>
+      <p>Formal Attire<br><small style="font-size:0.88em;opacity:0.8;">Earthy tones & florals welcome</small></p>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section id="map-section">
+    <p class="section-label reveal">Find Us</p>
+    <h2 class="section-title reveal">Location</h2>
+    <div class="map-wrap reveal">
+      <iframe
+        src="https://maps.google.com/maps?q=Coffee+Matter+Jl.+IR.+H.+Juanda+No.65+Kepanjen+Jombang&output=embed&z=16"
+        allowfullscreen="" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Venue Location">
+      </iframe>
+    </div>
+    <a href="https://maps.google.com/?q=Coffee+Matter+Jl+IR+H+Juanda+No.65+Kepanjen+Jombang" target="_blank" class="map-btn reveal">Open in Google Maps ↗</a>
+  </section>
+
+  <!-- RSVP -->
+  <section id="rsvp">
+    <p class="section-label reveal">Kindly Reply</p>
+    <h2 class="section-title reveal">Will You Join Us?</h2>
+    <div class="petal-divider reveal">🌷</div>
+    <p class="reveal" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;line-height:1.8;color:var(--petal);margin-bottom:2rem;">
+      Your presence would mean the world to us.<br>Please let us know by <strong>1 August 2026</strong>.
+    </p>
+
+    <div class="rsvp-form reveal">
+      <div id="rsvp-form-inner">
+        <div class="form-group">
+          <label for="guest-name">Your Name</label>
+          <input type="text" id="guest-name" placeholder="Enter your full name" required />
+        </div>
+        <div class="form-group">
+          <label for="attendance">Attendance</label>
+          <select id="attendance">
+            <option value="">— Please select —</option>
+            <option value="yes">Joyfully Accept 🌸</option>
+            <option value="no">Regretfully Decline</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="guests">Number of Guests</label>
+          <input type="number" id="guests" min="1" max="5" placeholder="1" />
+        </div>
+        <div class="form-group">
+          <label for="wishes">Wishes for the Couple</label>
+          <textarea id="wishes" placeholder="Write your warm wishes here…"></textarea>
+        </div>
+        <button class="submit-btn" id="rsvp-submit">Send RSVP via WhatsApp 💌</button>
+      </div>
+      <div id="rsvp-success">
+        🌸 Thank you! Your RSVP has been sent.<br>
+        <em>We can't wait to celebrate with you.</em>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p class="footer-names">Beryl &amp; Haikal</p>
+    <div class="petal-divider" style="margin:1rem 0;">🌹</div>
+    <p class="footer-sub">16 · 08 · 2026 &nbsp;·&nbsp; Coffee Matter, Jombang</p>
+    <p style="margin-top:1.5rem;font-size:0.75rem;opacity:0.35;font-family:'Tenor Sans',sans-serif;letter-spacing:0.15em;">Made with love 🤍</p>
+  </footer>
+
+</main>
+
+<script>
+  // ── GATE ──
+  const gate = document.getElementById('gate');
+  const envBody = document.getElementById('env-body');
+  const openBtn = document.getElementById('open-btn');
+  const mainEl = document.getElementById('main');
+
+  openBtn.addEventListener('click', () => {
+    envBody.classList.add('open');
+    setTimeout(() => {
+      gate.classList.add('hide');
+      mainEl.classList.add('visible');
+      initReveal();
+    }, 900);
+  });
+
+  // ── MUSIC ──
+  const audio = document.getElementById('bg-audio');
+  const musicBtn = document.getElementById('music-btn');
+  let playing = false;
+
+  musicBtn.addEventListener('click', () => {
+    if (playing) {
+      audio.pause();
+      musicBtn.textContent = '♪';
+      musicBtn.style.borderColor = 'var(--carnation)';
+    } else {
+      audio.play().catch(()=>{});
+      musicBtn.textContent = '⏸';
+      musicBtn.style.borderColor = 'var(--aqua)';
+    }
+    playing = !playing;
+  });
+
+  // ── COUNTDOWN ──
+  function updateCountdown() {
+    const target = new Date('2026-08-16T10:00:00+07:00');
+    const now = new Date();
+    const diff = target - now;
+    if (diff <= 0) {
+      document.getElementById('cd-days').textContent = '0';
+      document.getElementById('cd-hours').textContent = '0';
+      document.getElementById('cd-mins').textContent = '0';
+      document.getElementById('cd-secs').textContent = '0';
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('cd-days').textContent  = String(d).padStart(2,'0');
+    document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-mins').textContent  = String(m).padStart(2,'0');
+    document.getElementById('cd-secs').textContent  = String(s).padStart(2,'0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // ── SCROLL REVEAL ──
+  function initReveal() {
+    const els = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+    }, { threshold: 0.15 });
+    els.forEach(el => obs.observe(el));
+  }
+
+  // ── RSVP → WhatsApp ──
+  document.getElementById('rsvp-submit').addEventListener('click', () => {
+    const name = document.getElementById('guest-name').value.trim();
+    const att  = document.getElementById('attendance').value;
+    const num  = document.getElementById('guests').value || '1';
+    const wish = document.getElementById('wishes').value.trim();
+
+    if (!name || !att) {
+      alert('Please fill in your name and attendance status 🌸');
+      return;
+    }
+
+    const attText = att === 'yes' ? 'Joyfully Accept ✅' : 'Regretfully Decline ❌';
+    const msg = encodeURIComponent(
+      `💌 *RSVP – Beryl & Haikal Wedding*\n\n` +
+      `👤 Name: ${name}\n` +
+      `🎉 Attendance: ${attText}\n` +
+      `👥 Guests: ${num}\n` +
+      `💬 Wishes: ${wish || '—'}\n\n` +
+      `📅 16 August 2026 | Coffee Matter, Jombang`
+    );
+
+    window.open(`https://wa.me/6281943665822?text=${msg}`, '_blank');
+
+    document.getElementById('rsvp-form-inner').style.display = 'none';
+    document.getElementById('rsvp-success').style.display = 'block';
+  });
+</script>
+</body>
+</html>
+  
